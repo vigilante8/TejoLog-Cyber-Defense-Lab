@@ -1,0 +1,2 @@
+# Preserve the exact bytes of the integrity demo file
+/integridade/config_demo.txt -text

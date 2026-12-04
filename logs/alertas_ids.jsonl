@@ -1,0 +1,5 @@
+{"regra": "IDS-001", "ameaca": "Brute force SSH", "sensor": "HIDS", "gravidade": "ALTA", "origem": "203.0.113.47", "destino": "172.16.10.20", "segundo": 4, "acao": "ALERTA IDS"}
+{"regra": "IDS-002", "ameaca": "Brute force VPN", "sensor": "HIDS", "gravidade": "ALTA", "origem": "198.51.100.25", "destino": "172.16.10.30", "segundo": 4, "acao": "ALERTA IDS"}
+{"regra": "IDS-003", "ameaca": "Tentativa de SQL Injection", "sensor": "NIDS", "gravidade": "ALTA", "origem": "198.51.100.9", "destino": "172.16.10.20", "segundo": 0, "acao": "ALERTA IDS"}
+{"regra": "IDS-004", "ameaca": "Tentativa de XSS", "sensor": "NIDS", "gravidade": "ALTA", "origem": "203.0.113.88", "destino": "172.16.10.20", "segundo": 0, "acao": "ALERTA IDS"}
+{"regra": "IDS-005", "ameaca": "ICMP do Wi-Fi para LAN administrativa", "sensor": "NIDS", "gravidade": "MEDIA", "origem": "10.10.0.15", "destino": "192.168.1.10", "segundo": 0, "acao": "ALERTA IDS"}

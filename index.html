@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TejoLog | Cyber Defense Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2334d399' d='M16 2 29 7v9c0 7-8 12-13 14C11 28 3 23 3 16V7z'/%3E%3Cpath fill='none' stroke='%230b1726' stroke-width='3' d='m9 16 5 5 9-10'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 7v9c0 7-8 12-13 14C11 28 3 23 3 16V7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 16 5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span>TEJOLOG<small>CYBER DEFENSE LAB</small></span></a>
+    <div class="nav-label">MONITORIZAÇÃO</div>
+    <nav aria-label="Secções do painel">
+      <a href="#inicio">01 &nbsp; Visão geral</a><a href="#rede">02 &nbsp; Topologia de rede</a><a href="#alertas">03 &nbsp; Alertas IDS</a><a href="#firewall">04 &nbsp; Firewall / IPS</a><a href="#integridade">05 &nbsp; Integridade SIV</a><a href="#configuracao">06 &nbsp; Configuração</a>
+    </nav>
+    <div class="sidebar-footer"><span class="tag">LABORATÓRIO LOCAL</span><p>IEFP · UFCD 1486<br>Projeto académico · v1.0</p></div>
+  </aside>
+  <main id="inicio">
+    <header class="topbar"><div><div class="eyebrow">CENTRO DE MONITORIZAÇÃO / TEJOLOG</div><h1>Visão geral de segurança</h1><p>Deteção, contenção e verificação de integridade.</p></div><div class="header-actions"><span id="status" class="status neutral" role="status">A ligar…</span><button id="refresh" type="button">↻ Atualizar</button></div></header>
+    <div class="notice"><strong>Ambiente de demonstração</strong> · IDS, IPS e firewall simulados em Python. Verificação SHA-256 de um ficheiro local real. Não existe captura de tráfego nem bloqueio real de rede.</div>
+    <div class="meta"><span id="last-update">A aguardar dados da API…</span><span>Atualização automática: 10 s</span></div>
+    <div id="errors" class="errors" role="status" hidden></div>
+    <section class="metrics" aria-label="Indicadores principais">
+      <article class="metric"><span>Eventos analisados</span><strong id="metric-events">—</strong><small>Simulação selecionada</small></article>
+      <article class="metric"><span>Alertas do motor IDS</span><strong id="metric-alerts" class="amber">—</strong><small id="metric-alerts-detail">Registo de deteção</small></article>
+      <article class="metric"><span>Eventos bloqueados</span><strong id="metric-blocked" class="rose">—</strong><small id="metric-blocked-detail">Firewall + IPS</small></article>
+      <article class="metric"><span>Integridade atual</span><strong id="metric-siv" class="word">—</strong><small>Ficheiro de demonstração</small></article>
+    </section>
+    <section id="rede" class="panel"><div class="section-head"><div><div class="eyebrow">01 / INFRAESTRUTURA</div><h2>Topologia de rede</h2><p>Arquitetura proposta e localização lógica dos sensores.</p></div><span class="tag">MODELO LÓGICO</span></div>
+      <div class="topology"><div class="node upstream"><span class="node-icon">◎</span><strong>Internet</strong><small id="internet-detail">—</small></div><div class="vertical-line"></div><div class="node upstream"><span class="node-icon">⇄</span><strong id="router-name">Router do operador</strong></div><div class="vertical-line"></div><div class="node firewall-node"><span class="node-icon">▣</span><strong id="firewall-name">pfSense</strong><small id="firewall-policy">—</small></div><div class="branch"></div><div id="segments" class="segments"><p>A carregar segmentos…</p></div></div>
+      <p class="footnote">Sensores propostos na arquitetura; os produtos indicados não estão instalados neste simulador.</p>
+    </section>
+    <section id="alertas" class="panel"><div class="section-head"><div><div class="eyebrow">02 / DETEÇÃO</div><h2>Central de alertas IDS</h2><p>Dados do ficheiro alertas_ids.jsonl, gerado pelo motor Python.</p></div><label class="control">Gravidade <select id="severity"><option value="TODAS">Todas</option><option value="ALTA">Alta</option><option value="MEDIA">Média</option><option value="BAIXA">Baixa</option></select></label></div><div class="table-scroll"><table><thead><tr><th>Regra</th><th>Ameaça</th><th>Sensor</th><th>Gravidade</th><th>Origem</th><th>Destino</th></tr></thead><tbody id="alert-rows"></tbody></table></div><p id="alert-count" class="footnote">—</p></section>
+    <section id="firewall" class="panel"><div class="section-head"><div><div class="eyebrow">03 / CONTENÇÃO</div><h2>Firewall e comparação IDS / IPS</h2><p>Alterna entre os resultados guardados das duas simulações.</p></div><div class="switch" role="group" aria-label="Modo de simulação"><button type="button" data-mode="IDS" aria-pressed="false">IDS</button><button type="button" data-mode="IPS" aria-pressed="true">IPS</button></div></div>
+      <div id="mode-note" class="mode-note">—</div><div id="comparison" class="comparison"></div>
+      <div class="section-head compact"><h3>Registos da simulação selecionada</h3><label class="control">Ação <select id="action"><option value="TODAS">Todas</option><option value="PERMITIDO">Permitido</option><option value="BLOQUEADO_FIREWALL">Bloqueado pelo firewall</option><option value="BLOQUEADO_IPS">Bloqueado pelo IPS</option></select></label></div>
+      <div class="table-scroll"><table><thead><tr><th>Cenário</th><th>Origem</th><th>Destino</th><th>Ação</th><th>Motivo</th></tr></thead><tbody id="event-rows"></tbody></table></div><p id="event-count" class="footnote">—</p>
+    </section>
+    <section id="integridade" class="panel"><div class="section-head"><div><div class="eyebrow">04 / INTEGRIDADE</div><h2>Sistema de Verificação de Integridade</h2><p>Comparação do SHA-256 atual com a referência guardada.</p></div><span id="siv-state" class="status neutral">—</span></div>
+      <div class="siv-grid"><div class="hash-panel"><span>Ficheiro monitorizado</span><strong id="siv-file">—</strong><span>Hash de referência</span><code id="hash-original">—</code><span>Hash atual</span><code id="hash-current">—</code><small id="siv-time">—</small></div><div class="siv-history"><h3>Última demonstração automática</h3><div id="siv-summary" class="mini-metrics"></div><div id="siv-history"></div></div></div>
+      <p class="footnote">O estado atual é consultado na API. O histórico corresponde ao último relatório automático guardado; os testes manuais não são acrescentados automaticamente a esse relatório.</p>
+    </section>
+    <section id="configuracao" class="panel"><div class="section-head"><div><div class="eyebrow">05 / DADOS</div><h2>Configuração do laboratório</h2><p>Consulta das regras e dos cenários definidos nos ficheiros JSON.</p></div></div><details><summary>Regras de deteção</summary><pre id="rules-json">A carregar…</pre></details><details><summary>Cenários de simulação</summary><pre id="scenarios-json">A carregar…</pre></details></section>
+    <footer>TejoLog Cyber Defense Lab · IEFP · UFCD 1486 <span>Python / HTML / CSS / JavaScript · 127.0.0.1</span></footer>
+  </main>
+</body>
+</html>

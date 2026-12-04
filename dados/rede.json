@@ -1,0 +1,95 @@
+
+{
+    "projeto": "TejoLog Cyber Defense Lab",
+    "versao": "1.0",
+    "ambiente": "Laboratorio de simulacao local",
+    "empresa": {
+        "nome": "TejoLog, Lda.",
+        "localizacao": "Santarem, Portugal",
+        "setor": "Logistica",
+        "colaboradores": 45,
+        "orcamento_anual": 3000,
+        "tecnicos_informatica": 1
+    },
+    "infraestrutura": {
+        "internet": {
+            "tipo": "Ligacao externa",
+            "endereco": "IP publico fixo"
+        },
+        "router": {
+            "nome": "Router do operador",
+            "funcao": "Ligacao a Internet"
+        },
+        "firewall": {
+            "nome": "pfSense",
+            "funcao": "Filtragem e segmentacao da rede",
+            "politica_proposta": "Default Deny"
+        }
+    },
+    "segmentos": [
+        {
+            "id": "dmz",
+            "nome": "DMZ",
+            "rede": "172.16.10.0/24",
+            "equipamentos": [
+                "Servidor web Apache + MySQL",
+                "Servidor de e-mail",
+                "Gateway OpenVPN"
+            ],
+            "servidor_web": "172.16.10.20",
+            "sensores_propostos": [
+                "Suricata",
+                "Wazuh",
+                "AIDE"
+            ]
+        },
+        {
+            "id": "admin",
+            "nome": "LAN administrativa",
+            "rede": "192.168.1.0/24",
+            "equipamentos": [
+                "30 postos Windows 11",
+                "Servidor de ficheiros Windows Server",
+                "Controlador de dominio"
+            ],
+            "sensores_propostos": [
+                "Suricata",
+                "Wazuh"
+            ]
+        },
+        {
+            "id": "armazem",
+            "nome": "LAN de armazem",
+            "rede": "192.168.20.0/24",
+            "equipamentos": [
+                "12 terminais Linux",
+                "Impressoras de etiquetas",
+                "Camaras IP"
+            ],
+            "sensores_propostos": [
+                "Suricata",
+                "Wazuh"
+            ]
+        },
+        {
+            "id": "wifi",
+            "nome": "Wi-Fi de visitantes",
+            "rede": "10.10.0.0/24",
+            "equipamentos": [
+                "Dispositivos de visitantes"
+            ],
+            "acesso": "Apenas Internet",
+            "sensores_propostos": [
+                "Suricata"
+            ]
+        }
+    ],
+    "monitorizacao_proposta": {
+        "nids": "Suricata",
+        "hids": "Wazuh",
+        "siv": "AIDE",
+        "siem": "Wazuh",
+        "modo_inicial": "IDS",
+        "modo_alternativo": "IPS"
+    }
+}

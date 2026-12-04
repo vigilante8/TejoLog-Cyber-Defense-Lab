@@ -1,0 +1,59 @@
+
+{
+    "versao": "1.0",
+    "regras": [
+        {
+            "id": "IDS-001",
+            "nome": "Brute force SSH",
+            "sensor": "HIDS",
+            "tipo": "frequencia",
+            "evento": "ssh_falha",
+            "limite": 5,
+            "janela_segundos": 60,
+            "gravidade": "ALTA",
+            "ativa": true
+        },
+        {
+            "id": "IDS-002",
+            "nome": "Brute force VPN",
+            "sensor": "HIDS",
+            "tipo": "frequencia",
+            "evento": "vpn_falha",
+            "limite": 5,
+            "janela_segundos": 60,
+            "gravidade": "ALTA",
+            "ativa": true
+        },
+        {
+            "id": "IDS-003",
+            "nome": "Tentativa de SQL Injection",
+            "sensor": "NIDS",
+            "tipo": "assinatura",
+            "evento": "http",
+            "assinatura": "' OR '1'='1",
+            "gravidade": "ALTA",
+            "ativa": true
+        },
+        {
+            "id": "IDS-004",
+            "nome": "Tentativa de XSS",
+            "sensor": "NIDS",
+            "tipo": "assinatura",
+            "evento": "http",
+            "assinatura": "<script>",
+            "gravidade": "ALTA",
+            "ativa": true
+        },
+        {
+            "id": "IDS-005",
+            "nome": "ICMP do Wi-Fi para LAN administrativa",
+            "sensor": "NIDS",
+            "tipo": "segmentos",
+            "evento": "icmp",
+            "rede_origem": "10.10.0.0/24",
+            "rede_destino": "192.168.1.0/24",
+            "gravidade": "MEDIA",
+            "ativa": true
+        }
+    ]
+}

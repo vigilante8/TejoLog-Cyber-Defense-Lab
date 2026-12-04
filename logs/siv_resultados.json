@@ -1,0 +1,40 @@
+{
+    "resumo": {
+        "verificacoes": 3,
+        "integros": 2,
+        "alterados": 1,
+        "alertas": 1
+    },
+    "resultados": [
+        {
+            "sensor": "SIV",
+            "ficheiro": "config_demo.txt",
+            "algoritmo": "SHA-256",
+            "hash_original": "64682fa23b3719b203cbbaba97dbec2a295d2ffd46ff76cfecce6aedd6924d35",
+            "hash_atual": "64682fa23b3719b203cbbaba97dbec2a295d2ffd46ff76cfecce6aedd6924d35",
+            "estado": "INTEGRO",
+            "gravidade": "INFO",
+            "data": "2026-12-03T16:14:50.343917+00:00"
+        },
+        {
+            "sensor": "SIV",
+            "ficheiro": "config_demo.txt",
+            "algoritmo": "SHA-256",
+            "hash_original": "64682fa23b3719b203cbbaba97dbec2a295d2ffd46ff76cfecce6aedd6924d35",
+            "hash_atual": "844f41eda6a7a83cc8eb6eab5fb4c0adae90401697c220b93a7933cb02ca0432",
+            "estado": "ALTERADO",
+            "gravidade": "ALTA",
+            "data": "2026-12-03T16:14:50.349833+00:00"
+        },
+        {
+            "sensor": "SIV",
+            "ficheiro": "config_demo.txt",
+            "algoritmo": "SHA-256",
+            "hash_original": "64682fa23b3719b203cbbaba97dbec2a295d2ffd46ff76cfecce6aedd6924d35",
+            "hash_atual": "64682fa23b3719b203cbbaba97dbec2a295d2ffd46ff76cfecce6aedd6924d35",
+            "estado": "INTEGRO",
+            "gravidade": "INFO",
+            "data": "2026-12-03T16:14:50.356052+00:00"
+        }
+    ]
+}

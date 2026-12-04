@@ -1,0 +1,52 @@
+
+# ==========================================
+# TejoLog Cyber Defense Lab V1.0
+# Git ignore configuration
+# ==========================================
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets.json
+
+# Visual Studio Code local settings
+.vscode/
+
+# Windows system files
+Thumbs.db
+Desktop.ini
+
+# macOS system files
+.DS_Store
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*.old
+
+# Test cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Distribution files
+build/
+dist/
+*.egg-info/

@@ -1,0 +1,83 @@
+
+{
+    "cenarios": [
+        {
+            "id": "CEN-001",
+            "nome": "Trafego HTTP legitimo",
+            "repeticoes": 1,
+            "evento": {
+                "tipo": "http",
+                "origem": "192.168.1.15",
+                "destino": "172.16.10.20",
+                "protocolo": "TCP",
+                "porta": 80,
+                "mensagem": "GET /index.html"
+            }
+        },
+        {
+            "id": "CEN-002",
+            "nome": "Brute force SSH",
+            "repeticoes": 8,
+            "evento": {
+                "tipo": "ssh_falha",
+                "origem": "203.0.113.47",
+                "destino": "172.16.10.20",
+                "protocolo": "TCP",
+                "porta": 22,
+                "mensagem": "Failed password"
+            }
+        },
+        {
+            "id": "CEN-003",
+            "nome": "Brute force VPN",
+            "repeticoes": 10,
+            "evento": {
+                "tipo": "vpn_falha",
+                "origem": "198.51.100.25",
+                "destino": "172.16.10.30",
+                "protocolo": "UDP",
+                "porta": 1194,
+                "mensagem": "Authentication failed"
+            }
+        },
+        {
+            "id": "CEN-004",
+            "nome": "SQL Injection",
+            "repeticoes": 1,
+            "evento": {
+                "tipo": "http",
+                "origem": "198.51.100.9",
+                "destino": "172.16.10.20",
+                "protocolo": "TCP",
+                "porta": 80,
+                "mensagem": "Padrao suspeito: ' OR '1'='1"
+            }
+        },
+        {
+            "id": "CEN-005",
+            "nome": "Cross-Site Scripting",
+            "repeticoes": 1,
+            "evento": {
+                "tipo": "http",
+                "origem": "203.0.113.88",
+                "destino": "172.16.10.20",
+                "protocolo": "TCP",
+                "porta": 80,
+                "mensagem": "Padrao suspeito: <script>"
+            }
+        },
+        {
+            "id": "CEN-006",
+            "nome": "ICMP Wi-Fi para LAN administrativa",
+            "repeticoes": 1,
+            "evento": {
+                "tipo": "icmp",
+                "origem": "10.10.0.15",
+                "destino": "192.168.1.10",
+                "protocolo": "ICMP",
+                "porta": null,
+                "mensagem": "ICMP Echo Request"
+            }
+        }
+    ]
+}
