@@ -1,7 +1,7 @@
-
 import json
 import ipaddress
 from pathlib import Path
+from escrita_atomica import escrever_texto
 
 from motor_ids import (
     carregar_json,
@@ -212,17 +212,10 @@ if __name__ == "__main__":
 
     ficheiro = pasta_logs / "firewall_resultados.json"
 
-    with ficheiro.open("w", encoding="utf-8") as f:
-
-        json.dump(
-            {
-                "IDS": resultado_ids,
-                "IPS": resultado_ips
-            },
-            f,
-            indent=4,
-            ensure_ascii=False
-        )
+    escrever_texto(ficheiro, json.dumps(
+        {"IDS": resultado_ids, "IPS": resultado_ips},
+        indent=4, ensure_ascii=False
+    ))
 
     print("\n[OK] Simulacao concluida.")
     print("[OK] Resultados guardados em:", ficheiro)

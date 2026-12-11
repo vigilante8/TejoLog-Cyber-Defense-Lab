@@ -1,8 +1,8 @@
-
 import json
 import ipaddress
 from pathlib import Path
 from collections import defaultdict
+from escrita_atomica import escrever_texto
 
 BASE = Path(__file__).resolve().parent
 
@@ -129,7 +129,7 @@ def executar_testes():
     todos_alertas = []
 
     print("=" * 65)
-    print("TEJOLOG CYBER DEFENSE LAB - V1.0")
+    print("TEJOLOG CYBER DEFENSE LAB - V1.0.1")
     print("MOTOR DE DETECAO IDS")
     print("=" * 65)
 
@@ -166,10 +166,7 @@ def executar_testes():
 
     ficheiro = pasta_logs / "alertas_ids.jsonl"
 
-    with ficheiro.open("w", encoding="utf-8") as f:
-
-        for alerta in todos_alertas:
-            f.write(json.dumps(alerta) + "\n")
+    escrever_texto(ficheiro, "".join(json.dumps(a) + "\n" for a in todos_alertas))
 
     print("\n" + "=" * 65)
     print("RELATORIO FINAL")

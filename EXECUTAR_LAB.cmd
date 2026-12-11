@@ -1,65 +1,41 @@
-
 @echo off
 setlocal
-title TejoLog Cyber Defense Lab - V1.0
-color 0B
-
-cd /d "%~dp0"
-
+pushd "%~dp0" || exit /b 1
+title TejoLog Cyber Defense Lab
+set "PYTHON_CMD="
 echo ============================================================
-echo          TEJOLOG CYBER DEFENSE LAB - V1.0
+echo TEJOLOG CYBER DEFENSE LAB - ARRANQUE LOCAL
 echo ============================================================
-echo.
-echo Projeto academico - IEFP
-echo UFCD 1486 - Gerir sistemas de detecao de intrusos
-echo.
-
-echo [1/4] A verificar o Python...
-
+echo [1/2] A verificar um interpretador Python funcional...
 where python >nul 2>&1
-
-if errorlevel 1 (
-    echo [ERRO] Python nao encontrado.
-    echo Instala o Python e adiciona-o ao PATH.
-    pause
-    exit /b 1
+if not errorlevel 1 (
+    python -c "import sys; sys.exit(0 if sys.version_info[:2] >= (3, 11) else 1)" >nul 2>&1
+    if not errorlevel 1 set "PYTHON_CMD=python"
 )
-
-python --version
-
-echo.
-echo [2/4] A iniciar o servidor local...
-
-start "TejoLog - Servidor" cmd /k python servidor.py
-
-echo.
-echo [3/4] A aguardar resposta do servidor...
-
-powershell -NoProfile -Command "$url='http://127.0.0.1:8000/api/status'; for ($i=0; $i -lt 15; $i++) { try { $r=Invoke-RestMethod -Uri $url -TimeoutSec 2; if ($r.estado -eq 'ONLINE' -and $r.projeto -eq 'TejoLog Cyber Defense Lab') { exit 0 } } catch {}; Start-Sleep -Seconds 1 }; exit 1"
-
-if errorlevel 1 (
-    echo [ERRO] O servidor nao respondeu.
-    echo Verifica a janela do servidor.
-    pause
-    exit /b 1
+if not defined PYTHON_CMD (
+    where py >nul 2>&1
+    if not errorlevel 1 (
+        py -3 -c "import sys; sys.exit(0 if sys.version_info[:2] >= (3, 11) else 1)" >nul 2>&1
+        if not errorlevel 1 set "PYTHON_CMD=py -3"
+    )
 )
-
-echo.
-echo [4/4] A abrir o painel de monitorizacao...
-
-start "" "http://127.0.0.1:8000"
-
-echo.
-echo ============================================================
-echo [OK] Laboratorio iniciado com sucesso.
-echo.
-echo Endereco: http://127.0.0.1:8000
-echo Ambiente: Simulacao local
-echo.
-echo Mantem a janela do servidor aberta.
-echo Para terminar o servidor, utiliza CTRL+C.
-echo ============================================================
-echo.
-
-pause
-endlocal
+if not defined PYTHON_CMD (
+    echo [ERRO] Python 3.11 ou superior nao encontrado ou nao funcional.
+    echo Instala o Python oficial e verifica o PATH ou o comando py.
+    set "RESULTADO=1"
+    goto fim
+)
+echo [OK] Interpretador: %PYTHON_CMD%
+%PYTHON_CMD% --version
+echo [2/2] A iniciar o diagnostico e o servidor...
+if /i "%~1"=="--teste-arranque" (
+    %PYTHON_CMD% -u iniciar_lab.py --teste-arranque
+) else (
+    %PYTHON_CMD% -u iniciar_lab.py
+)
+set "RESULTADO=%ERRORLEVEL%"
+:fim
+if not "%RESULTADO%"=="0" echo [ERRO] Arranque terminou com codigo %RESULTADO%.
+if /i not "%~1"=="--teste-arranque" pause
+popd
+exit /b %RESULTADO%

@@ -1,15 +1,19 @@
-# TejoLog Cyber Defense Lab — V1.0
+# TejoLog Cyber Defense Lab — V1.0.1
 
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Python](https://img.shields.io/badge/Python-3-3776AB)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D4)
-![Version](https://img.shields.io/badge/Version-1.0-green)
+![Version](https://img.shields.io/badge/Version-1.0.1-green)
 ![Status](https://img.shields.io/badge/Status-Functional-brightgreen)
 ![Environment](https://img.shields.io/badge/Environment-Educational-blue)
 ![Dependencies](https://img.shields.io/badge/External_Dependencies-None-brightgreen)
+
+**Security & Stability Update — 11 December 2026**
+
+[Changelog](CHANGELOG.md) · [Security policy](SECURITY.md) · [Recovery guide (PT)](RECUPERACAO.md)
 
 ## Overview
 
@@ -26,9 +30,8 @@ files, reprocess simulated security events and observe
 changes through the dashboard while the local server
 remains operational.
 
-Developed as part of cybersecurity training at IEFP,
-Portugal, with AI-assisted development and practical
-validation.
+An independent open-source educational project, developed
+with AI assistance and practical technical validation.
 
 The project is intended for students, cybersecurity
 enthusiasts, developers and IT professionals interested
@@ -102,6 +105,11 @@ The main objectives of this project are:
 - Automated Windows startup
 - Manual server startup
 - No external Python package dependencies
+- Local HTTP Host validation, security headers and inactivity timeout
+- Structural JSON/JSONL validation on the API
+- Fixed SHA-256 reference for the demonstration file and explicit integrity states
+- Atomic per-file writes for generated results and integrity data
+- Startup diagnostics, HTTP self-test and automated regression tests
 
 ---
 
@@ -187,7 +195,7 @@ malicious network traffic.
 ## Test Results
 
 The following results were obtained using the original
-demonstration scenarios distributed with version 1.0.
+demonstration scenarios distributed with the original version and revalidated for V1.0.1.
 
 | Metric | Result |
 |---|---:|
@@ -223,6 +231,10 @@ The following tests were successfully performed:
 - Unauthorized modification detection
 - Integrity restoration
 - Independent SHA-256 validation using PowerShell
+- Missing monitored file, invalid or missing baseline, and read error handling
+- Live recovery without restarting the server
+
+The current integrity state is distinct from the stored demonstration history. The history is not a continuous audit log.
 
 ---
 
@@ -231,11 +243,12 @@ The following tests were successfully performed:
 ### Software Requirements
 
 - Windows
-- Python 3 installed and available in PATH
+- Python 3.11 or newer (3.14 recommended), accessible through `python` or `py -3`
+- TCP port 8000 available on the local computer
 - PowerShell
 - Modern web browser
 
-The original development environment used Python 3.14.
+The original development environment used Python 3.14. The minimum accepted by the launcher is 3.11; not every Python release has been tested. Python tests and startup were also exercised on Linux with Python 3.13.5.
 
 No additional Python packages are required.
 
@@ -311,16 +324,16 @@ The terminal should display the installed Python version.
 If the command is not recognized, try:
 
 ```powershell
-py --version
+py -3 --version
 ```
 
 If the `py` command works, it can be used instead of
-`python` in the manual execution commands.
+`python` in the manual execution commands (use `py -3`).
 
 For example:
 
 ```powershell
-py servidor.py
+py -3 servidor.py
 ```
 
 ### Step 4 — Open the Project Folder
@@ -347,44 +360,54 @@ The directory should contain files such as:
 - firewall.py
 - index.html
 - EXECUTAR_LAB.cmd
+- iniciar_lab.py
+- verificar_ambiente.py
 
 ---
 
 ## Getting Started
 
-### Method 1 — Automatic Execution
+Extract the entire project first. Run only trusted, reviewed code and follow your system's security policy. Use one server instance at a time.
 
-1. Download or clone this repository.
-2. Open the project folder.
-3. Run `EXECUTAR_LAB.cmd`.
-4. Wait for the local server to start.
-5. The dashboard will open automatically.
+### Method 1 — Automatic Execution (Windows CMD)
 
-The startup script checks Python availability,
-starts the local server and opens the browser.
+Open the project folder and run `EXECUTAR_LAB.cmd`. It checks for a functional Python 3.11+ interpreter (`python`, then `py -3`), runs the startup diagnostics, starts the local server, checks its HTTP response and attempts to open the browser.
 
-Local address:
+### Method 2 — Python Launcher (recommended manual alternative)
 
-http://127.0.0.1:8000
+Open PowerShell in the extracted project folder:
 
-Keep the server terminal open during operation.
+```powershell
+python iniciar_lab.py
+```
 
-Press `CTRL+C` in the server terminal to stop it.
+If `python` is unavailable but the Python launcher works:
+
+```powershell
+py -3 iniciar_lab.py
+```
+
+Use `python iniciar_lab.py --teste-arranque` to verify startup and exit without opening a browser. Use `python iniciar_lab.py --sem-browser` to keep the server running without opening the browser automatically. These options also work with `py -3`.
+
+### Method 3 — Direct Server Execution
+
+On Windows, double-click `servidor.py` in File Explorer **if `.py` files are associated with a compatible Python interpreter**. If the file opens in an editor or nothing happens, use a terminal instead:
+
+```powershell
+python servidor.py
+```
+
+Or `py -3 servidor.py`. Open http://127.0.0.1:8000 manually. Keep the server window open; press Ctrl+C in the server terminal to stop it.
+
+Direct server execution uses the same HTTP handler and dashboard, but skips the launcher's environment diagnostics, startup self-test and exclusive Windows port-binding setup. It does not open the browser automatically. Run `python verificar_ambiente.py` first when troubleshooting.
 
 ### Important Windows Security Notice
 
-Windows Smart App Control or other security mechanisms
-may block the downloaded CMD startup script.
+Windows security mechanisms such as Smart App Control may block the CMD script. This occurred on a second Windows computer; direct execution of `servidor.py` worked there with Python installed and configured, and the dashboard refreshed every 10 seconds.
 
-This behavior was encountered during independent
-testing on a second Windows computer.
+Do not disable Windows security protections or bypass organizational policies. Use an approved manual method only after reviewing the source and confirming that execution is permitted. If Python execution is also blocked, stop and consult the security notification or your administrator.
 
-If the startup script is blocked, do not disable
-Windows security protections.
-
-Review the downloaded source code and use the documented
-manual execution method if permitted by your system's
-security policy.
+All methods use http://127.0.0.1:8000. Do not expose the laboratory to other computers or the Internet.
 
 ---
 
@@ -414,8 +437,10 @@ python motor_siv.py --verificar
 ### Start the Local Server
 
 ```powershell
-python servidor.py
+python iniciar_lab.py
 ```
+
+For direct execution, see Method 3 above.
 
 Open the following address in your browser:
 
@@ -441,10 +466,10 @@ Run the firewall and IPS simulation:
 python firewall.py
 ```
 
-Initialize the integrity demonstration:
+Reset the integrity demonstration only when intended, after preserving evidence:
 
 ```powershell
-python motor_siv.py
+python motor_siv.py --demo
 ```
 
 Verify current file integrity:
@@ -454,11 +479,11 @@ python motor_siv.py --verificar
 ```
 
 > **Warning:** Running `motor_siv.py` without arguments
-> recreates the demonstration file and its integrity baseline.
+> or with `--demo` recreates the demonstration file and its integrity baseline and writes a new demonstration report.
 >
 > Use `--verificar` when checking the existing baseline.
 > Do not regenerate the baseline during a file modification
-> detection exercise.
+> detection exercise. `--verificar` returns 0 for intact, 1 for altered/removed and 2 for invalid/missing baseline, read errors or invalid arguments. See [RECUPERACAO.md](RECUPERACAO.md).
 
 ---
 
@@ -973,7 +998,7 @@ python --version
 If necessary, try:
 
 ```powershell
-py --version
+py -3 --version
 ```
 
 Locate the available executables:
@@ -1006,29 +1031,9 @@ https://www.python.org/downloads/windows/
 
 ### Problem 2 — Windows Blocks EXECUTAR_LAB.cmd
 
-Windows Smart App Control may block the automatic
-startup script.
+The unsigned CMD script may be blocked by Windows security. Do not disable antivirus, Smart App Control or other protections. After reviewing the source, if execution is permitted, use `python iniciar_lab.py` (or `py -3 iniciar_lab.py`).
 
-The script is not distributed with a recognized
-commercial code-signing certificate.
-
-Do not disable antivirus protection, Smart App Control
-or other Windows security mechanisms.
-
-After reviewing the source code, and if permitted by
-the system's security policy, use the manual startup
-method:
-
-```powershell
-python servidor.py
-```
-
-Open:
-
-http://127.0.0.1:8000
-
-If the manual execution is also blocked, stop and
-review the security notification.
+Alternatively, double-click `servidor.py` if the `.py` extension is associated with Python, or run `python servidor.py` in PowerShell. Open http://127.0.0.1:8000 manually. This direct method was confirmed on the second Windows computer. If Python execution is also blocked, stop and review the notification or contact your administrator.
 
 ### Problem 3 — Dashboard Does Not Open Automatically
 
@@ -1122,37 +1127,35 @@ must be regenerated by their respective engines.
 
 ## Independent Environment Validation
 
-The project was downloaded from GitHub and tested
-on a second Windows computer, independent of the
-original development environment.
-
-The following conditions were evaluated:
+V1.0.1 was validated on the development Windows computer with Python 3.14.7. The direct `py -3` launcher invocation was also verified with Python 3.14.11. An isolated Linux copy was tested with Python 3.13.5. The original demonstration results were preserved.
 
 | Validation | Result |
 |---|---|
-| Public repository access | Successful |
-| Project download | Successful |
-| File extraction | Successful |
-| Python installation and configuration | Successful |
-| Environment verification | Successful |
-| File integrity verification | Successful |
-| Network configuration validation | Successful |
-| Manual server startup | Successful |
-| Dashboard presentation | Successful |
-| Automatic CMD startup | Blocked by Windows Smart App Control |
+| Integrity unit tests | 10/10 passed |
+| JSON/JSONL unit tests | 7/7 passed |
+| Startup unit tests | 5/5 passed |
+| HTTP route checks | 16/16 expected responses |
+| Network configuration | 4 segments, 0 errors |
+| HTTP inactivity timeout | Approximately 10 seconds |
+| IDS/firewall/IPS regression | Original results preserved |
+| Live SIV states | Six states validated, including recovery |
+| Backup recovery | Original Git bundle and ZIP recovered and compared |
 
-The manual execution method was successfully
-used without disabling Windows security protections.
+The candidate V1.0.1 ZIP was transferred to a second Windows computer. The author confirmed that the CMD was blocked, but direct execution of `servidor.py` started the server, displayed the intact dashboard and refreshed every 10 seconds. The full automated suite was not repeated on that computer. The original V1.0 had previously been tested after downloading from GitHub; the V1.0.1 candidate test was performed before publication.
 
-This validation demonstrated that the project
-can operate outside the original development
-environment.
+### Run the tests locally
 
-Automatic startup compatibility remains an area
-for future improvement.
+From the project directory, with no server running:
 
-This functional validation does not constitute
-a comprehensive security audit or certification.
+```powershell
+python -m unittest discover -s testes -p "teste_*.py" -v
+python testes/teste_rede.py
+python iniciar_lab.py --teste-arranque
+```
+
+Use the unmodified demonstration data for these tests. The test suite checks expected original values; modified scenarios can produce different results. Tests that simulate errors use isolated data or temporary paths. See [RECUPERACAO.md](RECUPERACAO.md) for recovery guidance.
+
+These checks are educational validation, not a comprehensive security audit or certification. The audit report and backup files are retained separately in the author's separate validation records, not distributed in the public repository.
 
 ---
 
@@ -1177,6 +1180,9 @@ TejoLog-Cyber-Defense-Lab/
 |
 +-- testes/
 |   +-- teste_rede.py
+|   +-- teste_integridade.py
+|   +-- teste_validacao_json.py
+|   +-- teste_arranque.py
 |
 +-- .gitattributes
 +-- .gitignore
@@ -1190,6 +1196,12 @@ TejoLog-Cyber-Defense-Lab/
 +-- servidor.py
 +-- style.css
 +-- verificar_ambiente.py
++-- iniciar_lab.py
++-- validacao_json.py
++-- escrita_atomica.py
++-- RECUPERACAO.md
++-- SECURITY.md
++-- CHANGELOG.md
 +-- README.md
 ```
 
@@ -1206,6 +1218,10 @@ TejoLog-Cyber-Defense-Lab/
 | style.css | Dashboard visual design |
 | EXECUTAR_LAB.cmd | Automated Windows startup |
 | verificar_ambiente.py | Environment verification |
+| iniciar_lab.py | Startup diagnostics and HTTP self-test |
+| validacao_json.py | Structural validation of API data |
+| escrita_atomica.py | Atomic per-file output writes |
+| testes/ | Automated integrity, JSON, startup and network checks |
 | teste_rede.py | Network configuration validation |
 | baseline.json | Original integrity reference |
 | config_demo.txt | Monitored demonstration file |
@@ -1227,8 +1243,9 @@ The local file integrity verification is real.
 The SHA-256 verification applies to the demonstration
 file configured in the laboratory.
 
-The integrity baseline is stored locally and is not
-protected by a production-grade trust mechanism.
+The baseline is checked against a fixed SHA-256 reference in trusted code. This protects the demonstration against inconsistent data/baseline changes, not against an attacker who can modify the trusted code or execution environment. A valid timestamp is checked for format, not pinned to its original value.
+
+The API validates JSON/JSONL structure; the standalone IDS and firewall engines still read input JSON directly. Atomic replacement is per file, not a multi-file transaction or a guarantee against power loss. The HTTP inactivity timeout is not comprehensive denial-of-service protection. See [SECURITY.md](SECURITY.md).
 
 The dashboard updates its information periodically
 through the local API.
@@ -1253,7 +1270,7 @@ production-grade cybersecurity solutions.
 
 ### Apresentação do Projeto
 
-O TejoLog Cyber Defense Lab é um laboratório académico
+O TejoLog Cyber Defense Lab é um laboratório de código aberto
 de cibersegurança desenvolvido para demonstrar a
 integração entre sistemas IDS, IPS, firewalls e
 verificação de integridade de ficheiros.
@@ -1262,9 +1279,9 @@ O projeto utiliza Python, HTML, CSS e JavaScript,
 permitindo visualizar eventos simulados de segurança
 através de um painel interativo.
 
-Foi desenvolvido no contexto da formação em
-cibersegurança do IEFP, em Portugal, com desenvolvimento
-assistido por inteligência artificial e validação prática.
+É um projeto independente de aprendizagem em cibersegurança,
+com desenvolvimento assistido por inteligência artificial
+e validação técnica prática.
 
 O laboratório permite compreender conceitos de
 deteção, prevenção, segmentação de redes, análise
@@ -1291,8 +1308,7 @@ Caso o Python não esteja instalado, aceder a:
 
 https://www.python.org/downloads/windows/
 
-Recomenda-se a utilização do Python 3.14, versão
-utilizada no ambiente original de desenvolvimento.
+É necessário Python 3.11 ou superior. Recomenda-se a versão 3.14, utilizada no ambiente de desenvolvimento. Nem todas as versões foram testadas.
 
 Durante a instalação, caso seja apresentada a opção
 **Add Python to PATH**, deverá ser selecionada.
@@ -1308,62 +1324,49 @@ python --version
 Caso o comando não seja reconhecido, experimentar:
 
 ```powershell
-py --version
+py -3 --version
 ```
 
 Se o comando `py` funcionar, poderá ser utilizado
-em substituição do comando `python`.
+em substituição do comando `python`, usando `py -3`.
 
 ### 3. Executar Automaticamente
 
-Abrir a pasta do projeto e executar:
-
-```text
-EXECUTAR_LAB.cmd
-```
-
-O script deverá iniciar o servidor local e abrir
-automaticamente o painel de monitorização.
+Extrair todos os ficheiros e executar `EXECUTAR_LAB.cmd` na pasta do projeto. O script verifica o interpretador Python, executa o diagnóstico e o teste HTTP de arranque e tenta abrir o navegador.
 
 ### 4. Executar Manualmente
 
-Caso o Windows bloqueie o ficheiro CMD, não é
-necessário desativar as proteções do sistema operativo.
+Se o CMD for bloqueado pelo Windows, não desativar o antivírus, o Smart App Control nem outras proteções. Após rever o código e confirmar que a execução é permitida, abrir o PowerShell na pasta do projeto.
 
-Após rever o código e confirmar que a execução
-é permitida pela política de segurança do sistema,
-abrir o PowerShell dentro da pasta do projeto.
-
-Verificar o ambiente:
+**Método recomendado — lançador Python:**
 
 ```powershell
-python verificar_ambiente.py
+python iniciar_lab.py
 ```
 
-Validar a configuração da rede:
+Ou `py -3 iniciar_lab.py`. Para testar o arranque e terminar automaticamente, usar `python iniciar_lab.py --teste-arranque`. Para manter o servidor ativo sem abrir o navegador, usar `python iniciar_lab.py --sem-browser`.
 
-```powershell
-python testes/teste_rede.py
-```
+**Método direto — servidor.py:**
 
-Verificar a integridade:
-
-```powershell
-python motor_siv.py --verificar
-```
-
-Iniciar o servidor:
+Com o Python 3.11+ instalado e a extensão `.py` associada ao interpretador, fazer duplo clique em `servidor.py`. Caso abra num editor ou não funcione, executar no PowerShell:
 
 ```powershell
 python servidor.py
 ```
 
-Abrir o navegador e aceder a:
+Ou `py -3 servidor.py`. Abrir manualmente http://127.0.0.1:8000. Manter a janela do servidor aberta; terminar com Ctrl+C no terminal do servidor.
 
-http://127.0.0.1:8000
+Este método foi confirmado num segundo computador Windows, onde o CMD foi bloqueado. O painel ficou operacional, com integridade confirmada e atualização a cada 10 segundos. O arranque direto não executa o diagnóstico, o autoteste HTTP nem a configuração de ligação exclusiva da porta do lançador. Se a execução Python também for bloqueada, consultar a notificação ou o administrador, sem contornar as proteções.
 
-Manter o terminal do servidor aberto durante
-a utilização do laboratório.
+**Diagnóstico e verificações opcionais antes de iniciar:**
+
+```powershell
+python verificar_ambiente.py
+python testes/teste_rede.py
+python motor_siv.py --verificar
+```
+
+A porta 8000 deve estar disponível. Não é necessário regenerar os dados de demonstração para abrir o painel.
 
 ### 5. Conhecer o Painel de Monitorização
 
@@ -1532,9 +1535,7 @@ Durante a demonstração, não executar:
 python motor_siv.py
 ```
 
-Este comando, quando executado sem argumentos,
-recria o ficheiro de demonstração e a referência
-de integridade.
+Este comando, quando executado sem argumentos ou com `--demo`, recria o ficheiro de demonstração e a referência de integridade e escreve um novo relatório. Preservar as evidências antes de repor a demonstração.
 
 Para verificar a integridade existente, utilizar:
 
@@ -1708,7 +1709,8 @@ do computador.
 |---|---|
 | Python não encontrado | Instalar o Python e verificar o PATH |
 | Comando python indisponível | Experimentar o comando py |
-| CMD bloqueado pelo Windows | Utilizar o método manual, se permitido |
+| CMD bloqueado pelo Windows | `python iniciar_lab.py` ou execução direta de `servidor.py`, se permitida |
+| Duplo clique abre o editor | Confirmar a associação `.py` ao Python ou executar pelo terminal |
 | Painel não abre | Verificar o servidor e abrir o endereço local |
 | Servidor indisponível | Confirmar que o terminal permanece aberto |
 | Porta 8000 ocupada | Identificar o processo que utiliza a porta |
@@ -1735,7 +1737,7 @@ O servidor será encerrado.
 
 O painel deixará de receber informação da API.
 
-### 15. Finalidade Académica
+### 15. Finalidade Educativa
 
 Este laboratório foi desenvolvido exclusivamente
 para fins educativos e de demonstração.
@@ -1745,7 +1747,9 @@ de rede real e não substitui soluções profissionais
 de cibersegurança.
 
 A verificação de integridade SHA-256 do ficheiro
-local é real.
+local é real. A referência fixa no código pressupõe que este permanece confiável. A validação estrutural dos dados está integrada na API, não em todos os motores.
+
+**Validação V1.0.1:** 22 testes unitários, 16 rotas HTTP, quatro segmentos de rede sem erros, seis estados SIV, regressão dos motores e recuperação do backup original. O segundo computador confirmou o arranque direto e o painel, não a repetição integral da auditoria. Consultar [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md) e [RECUPERACAO.md](RECUPERACAO.md).
 
 ---
 
@@ -1756,9 +1760,8 @@ local é real.
 - Container-based deployment
 - Extended security analytics
 - Additional detection rules
-- Automated software testing
-- Improved Python installation detection
-- Improved Windows startup compatibility
+- Extended automated test coverage and continuous integration
+- Further Windows startup compatibility and packaging
 - Portable Windows edition with an integrated
   Python runtime
 - Standalone application packaging
@@ -1775,7 +1778,7 @@ local é real.
 
 These improvements represent planned or potential
 development directions and are not implemented
-features of version 1.0.
+features of version 1.0.1.
 
 ---
 
@@ -1789,25 +1792,27 @@ IT Infrastructure & Automation
 
 GitHub: https://github.com/vigilante8
 
-### Academic Context
+### Open Source Project
 
-Developed as part of cybersecurity training at IEFP,
-Portugal.
+The project combines cybersecurity learning, software
+development, AI-assisted development and practical technical
+validation. Contributions, feedback and suggestions for
+educational improvements are welcome through the GitHub repository.
 
-The project combines academic knowledge, software
-development, artificial intelligence-assisted development
-and practical technical validation.
+[Follow the project on GitHub](https://github.com/vigilante8/TejoLog-Cyber-Defense-Lab).
 
 ---
 
 ## Version
 
-**V1.0 — December 2026**
+**V1.0.1 — Security & Stability Update — December 2026**
 
-| Version | Status |
+| Version | Description |
 |---|---|
-| V1.0 | Initial functional version |
-| Future versions | Planned improvements |
+| V1.0.0 | Original functional version (previously displayed as V1.0) |
+| V1.0.1 | HTTP hardening, integrity, startup stability, tests and documentation |
+
+See [CHANGELOG.md](CHANGELOG.md) for the changes and [SECURITY.md](SECURITY.md) for the scope and limitations.
 
 ---
 

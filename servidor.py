@@ -1,10 +1,10 @@
-
 import json
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 from motor_siv import verificar_integridade
+from validacao_json import ErroValidacaoJSON, ler_json, ler_jsonl, validar_dados
 
 
 BASE = Path(__file__).resolve().parent
@@ -12,30 +12,26 @@ BASE = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
 PORTA = 8000
 
+TIMEOUT_HTTP = 10
 
-# Ler um ficheiro JSON
-def ler_json(caminho):
+HOSTS_AUTORIZADOS = {
+    f"{HOST}:{PORTA}",
+    f"localhost:{PORTA}"
+}
 
-    return json.loads(
-        caminho.read_text(encoding="utf-8")
-    )
+CSP_POLICY = (
+    "default-src 'self'; "
+    "script-src 'self'; "
+    "style-src 'self'; "
+    "connect-src 'self'; "
+    "img-src 'self' data:; "
+    "object-src 'none'; "
+    "frame-src 'none'; "
+    "frame-ancestors 'none'; "
+    "base-uri 'none'; "
+    "form-action 'none'"
+)
 
-
-# Ler os alertas do IDS
-def ler_alertas():
-
-    caminho = BASE / "logs" / "alertas_ids.jsonl"
-
-    return [
-        json.loads(linha)
-        for linha in caminho.read_text(
-            encoding="utf-8"
-        ).splitlines()
-        if linha.strip()
-    ]
-
-
-# Ficheiros disponibilizados pela API
 ROTAS_JSON = {
     "/api/rede": BASE / "dados" / "rede.json",
     "/api/regras": BASE / "dados" / "regras.json",
@@ -44,8 +40,6 @@ ROTAS_JSON = {
     "/api/siv": BASE / "logs" / "siv_resultados.json"
 }
 
-
-# Ficheiros da interface web autorizados
 ROTAS_WEB = {
     "/": ("index.html", "text/html"),
     "/index.html": ("index.html", "text/html"),
@@ -56,137 +50,118 @@ ROTAS_WEB = {
 
 class ServidorTejoLog(BaseHTTPRequestHandler):
 
-    # Enviar resposta HTTP
+    timeout = TIMEOUT_HTTP
+
+    def validar_host(self):
+        hosts = self.headers.get_all("Host", [])
+        return (
+            len(hosts) == 1
+            and hosts[0].strip().lower() in HOSTS_AUTORIZADOS
+        )
+
+    def parse_request(self):
+        if not super().parse_request():
+            return False
+
+        if not self.validar_host():
+            self.close_connection = True
+            print("[SEGURANCA] Pedido com Host nao autorizado rejeitado.")
+            self.responder_json({
+                "erro": "Cabecalho HTTP Host nao autorizado"
+            }, 400)
+            return False
+
+        return True
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Content-Security-Policy", CSP_POLICY)
+        super().end_headers()
+
     def responder(self, codigo, conteudo, tipo):
+        # Nao tentar enviar uma segunda resposta se a ligacao falhar.
+        try:
+            self.send_response(codigo)
+            self.send_header("Content-Type", tipo + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(conteudo)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(conteudo)
+        except (OSError, TimeoutError):
+            self.close_connection = True
+            print("[AVISO] Ligacao interrompida ou expirada.")
 
-        self.send_response(codigo)
-
-        self.send_header(
-            "Content-Type",
-            tipo + "; charset=utf-8"
-        )
-
-        self.send_header(
-            "Content-Length",
-            str(len(conteudo))
-        )
-
-        self.send_header(
-            "Cache-Control",
-            "no-store"
-        )
-
-        self.send_header(
-            "X-Content-Type-Options",
-            "nosniff"
-        )
-
-        self.end_headers()
-
-        self.wfile.write(conteudo)
-
-
-    # Enviar dados JSON
     def responder_json(self, dados, codigo=200):
-
         conteudo = json.dumps(
             dados,
             ensure_ascii=False,
-            indent=4
+            indent=4,
+            allow_nan=False
         ).encode("utf-8")
+        self.responder(codigo, conteudo, "application/json")
 
-        self.responder(
-            codigo,
-            conteudo,
-            "application/json"
-        )
-
-
-    # Processar pedidos GET
     def do_GET(self):
-
-        rota = urlsplit(self.path).path
-
         try:
+            rota = urlsplit(self.path).path
 
-            # Estado do servidor
             if rota == "/api/status":
-
                 self.responder_json({
                     "projeto": "TejoLog Cyber Defense Lab",
-                    "versao": "1.0",
+                    "versao": "1.0.1",
                     "estado": "ONLINE",
                     "ambiente": "Laboratorio local",
                     "servidor": HOST,
                     "porta": PORTA
                 })
 
-            # Alertas do IDS
             elif rota == "/api/alertas":
-
                 self.responder_json(
-                    ler_alertas()
+                    ler_jsonl(BASE / "logs" / "alertas_ids.jsonl")
                 )
 
-            # Verificacao real de integridade
             elif rota == "/api/siv/estado":
-
                 self.responder_json(
-                    verificar_integridade()
+                    validar_dados(rota, verificar_integridade())
                 )
 
-            # Dados e resultados do laboratorio
             elif rota in ROTAS_JSON:
+                self.responder_json(ler_json(ROTAS_JSON[rota], rota))
 
-                self.responder_json(
-                    ler_json(ROTAS_JSON[rota])
-                )
-
-            # Interface HTML, CSS e JavaScript
             elif rota in ROTAS_WEB:
-
                 nome, tipo = ROTAS_WEB[rota]
+                self.responder(200, (BASE / nome).read_bytes(), tipo)
 
-                caminho = BASE / nome
-
-                self.responder(
-                    200,
-                    caminho.read_bytes(),
-                    tipo
-                )
-
-            # Rota desconhecida
             else:
-
                 self.responder_json({
                     "erro": "Recurso nao encontrado"
                 }, 404)
 
         except FileNotFoundError:
-
             self.responder_json({
                 "erro": "Ficheiro ainda nao disponivel"
             }, 404)
 
-        except (OSError, ValueError, KeyError) as erro:
+        except (ErroValidacaoJSON, UnicodeError) as erro:
+            print("[VALIDACAO]", repr(erro))
+            self.responder_json({
+                "erro": "Dados internos invalidos"
+            }, 500)
 
-            print("[ERRO]", erro)
-
+        except (OSError, ValueError, KeyError, TypeError, RecursionError) as erro:
+            print("[ERRO]", repr(erro))
             self.responder_json({
                 "erro": "Erro interno do laboratorio"
             }, 500)
 
 
-# Iniciar o servidor local
 def iniciar_servidor():
-
-    servidor = ThreadingHTTPServer(
-        (HOST, PORTA),
-        ServidorTejoLog
-    )
+    servidor = ThreadingHTTPServer((HOST, PORTA), ServidorTejoLog)
 
     print("=" * 65)
-    print("TEJOLOG CYBER DEFENSE LAB - V1.0")
+    print("TEJOLOG CYBER DEFENSE LAB - V1.0.1")
     print("SERVIDOR WEB LOCAL")
     print("=" * 65)
 
@@ -195,22 +170,30 @@ def iniciar_servidor():
     print("[OK] API: http://127.0.0.1:8000/api/status")
     print("[OK] Acesso limitado ao computador local.")
 
+    print("-" * 65)
+    print("MECANISMOS DE SEGURANCA HTTP")
+    print("-" * 65)
+
+    print("[OK] Validacao HTTP Host ativa.")
+    print("[OK] Protecao contra clickjacking ativa.")
+    print("[OK] Referrer-Policy ativa.")
+    print("[OK] Content Security Policy ativa.")
+    print("[OK] X-Content-Type-Options ativo.")
+    print("[OK] Cache-Control: no-store.")
+    print(f"[OK] Timeout HTTP: {TIMEOUT_HTTP} segundos.")
+    print("[OK] Lista de rotas autorizadas ativa.")
+    print("[OK] Validacao estrutural JSON/JSONL ativa.")
+
     print("\nPrima CTRL+C para terminar.")
     print("=" * 65)
 
     try:
-
         servidor.serve_forever()
-
     except KeyboardInterrupt:
-
         print("\n[OK] Servidor terminado.")
-
     finally:
-
         servidor.server_close()
 
 
 if __name__ == "__main__":
-
     iniciar_servidor()
